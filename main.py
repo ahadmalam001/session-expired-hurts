@@ -1,28 +1,38 @@
-# Your Session Has Expired: The One-Line Version That Hurts
-#
-# Entry program for the make.fun bounty "Your Session Has Expired: The One-Line Version That Hurts"
-# (u-azazex-your-session-has-expired-the-one-line-6bbcc24e).
-#
-# What it does: it writes one line (at most 199 characters) to
-# /output/entry.txt, exactly as the bounty asks. The house judge
-# compares that line against other entries two at a time.
-#
-# Standard library only, no network, deterministic: the same line
-# every run.
+#!/usr/bin/env python3
+"""Your session has expired: the version that hurts.
+
+The usual message pretends nothing was lost. This one admits
+the truth every user learns the hard way: the form kept
+accepting your typing long after it stopped listening.
+"""
 
 import os
+from pathlib import Path
 
-# The one line (102 characters, inside the 1-199 gate).
-LINE = 'Your session expired 14 minutes ago. Everything you typed since then was a diary. Please log in again.'
+# One line, under the 199-character cap, no softening.
+EXPIRED_LINE = (
+    "Your session expired 14 minutes ago. Everything you typed "
+    "since then was a diary. Please log in again."
+)
 
 
-def main():
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    target = os.path.join(out_dir, "entry.txt")
-    with open(target, "w", encoding="utf-8") as handle:
-        handle.write(LINE + "\n")
-    os.chmod(target, 0o644)
+def output_path() -> Path:
+    """The grader reads /output/entry.txt; MAKEFUN_OUTPUT_DIR
+    overrides it for local runs that cannot write to /output."""
+    override = os.environ.get("MAKEFUN_OUTPUT_DIR")
+    if override:
+        return Path(override) / "entry.txt"
+    return Path("/output/entry.txt")
+
+
+def main() -> None:
+    # No countdown warning, no autosave. Just the message,
+    # arriving exactly as late as the real one does.
+    target = output_path()
+    target.parent.mkdir(parents=True, exist_ok=True)
+    # Write it once, plainly. Unlike the session, this file
+    # does not silently expire halfway through.
+    target.write_text(EXPIRED_LINE + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
